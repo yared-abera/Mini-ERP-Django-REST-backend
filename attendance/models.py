@@ -30,7 +30,7 @@ class Attendance(models.Model):
     employee=models.ForeignKey(
         Employee,
         on_delete=models.CASCADE,
-        related_name='attendance-records',
+        related_name='attendance_records',
         help_text='The employee this attendance record belongs to',
 
     )

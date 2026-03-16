@@ -68,9 +68,9 @@ class LeaveRequest(models.Model):
     CANCELLED ."""
 
     STATUS_CHOICES = [
-        ('PENDING','Pending Review')
-        ('APPROVED','Approved')
-        ('REJECTED','Rejected')
+        ('PENDING','Pending Review'),
+        ('APPROVED','Approved'),
+        ('REJECTED','Rejected'),
         ('CANCELLED','Cancelled By Employee')
     ]
 
@@ -140,7 +140,7 @@ class LeaveRequest(models.Model):
         ordering=['-created_at']
         verbose_name='Leave Request'
         verbose_name_plural='Leave Requests'
-        index=[
+        indexes=[
             models.Index(fields=['status']),
             models.Index(fields=['employee','status'])
         ]
@@ -177,3 +177,5 @@ class LeaveRequest(models.Model):
         self.reviewed_at=timezone.now()
         self.review_comment=comment
         self.save()
+
+

@@ -1,6 +1,6 @@
 
-from django . db import models
-from django . contrib . auth . models import User
+from django.db import models
+from django.contrib.auth.models import User
 
 class Department(models.Model):
 
@@ -124,7 +124,7 @@ class Employee(models.Model):
 # identity
 
     user=models.OneToOneField(
-        'User',
+        User,
         on_delete=models.CASCADE,
         related_name='employee_profile',
         help_text="Linked Django authentication user account."
