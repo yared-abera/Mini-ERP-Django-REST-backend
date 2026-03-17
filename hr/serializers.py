@@ -9,10 +9,10 @@ class DepartmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Department
         fields = [
-            'id', 'name', 'code', 'description ',
-            'manager ', 'headcount ', 'created_at ', 'updated_at '
+            'id', 'name', 'code', 'description',
+            'manager', 'headcount', 'created_at', 'updated_at'
         ]
-        read_only_fields = ['id', 'created_at ', 'updated_at ']
+        read_only_fields = ['id', 'created_at', 'updated_at']
 
 
 class PositionSerializer(serializers.ModelSerializer):
@@ -23,11 +23,11 @@ class PositionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Position
         fields = [
-            'id', 'title', 'department ', 'department_name ',
-            'level', 'min_salary ', 'max_salary ',
-            'description ', 'is_active ', 'created_at '
+            'id', 'title', 'department', 'department_name',
+            'level', 'min_salary', 'max_salary',
+            'description', 'is_active', 'created_at'
         ]
-        read_only_fields = ['id', 'created_at ']
+        read_only_fields = ['id', 'created_at']
 
     def validate(self , attrs):
         if attrs.get('min_salary ') and attrs.get('max_salary '):
@@ -51,9 +51,9 @@ class EmployeeListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Employee
         fields = [
-            'id', 'employee_id ', 'full_name ',
-            'email', 'department_name ', 'position_title ',
-            'employment_type ', 'status ', 'hire_date '
+            'id', 'employee_id', 'full_name',
+            'email', 'department_name', 'position_title',
+            'employment_type', 'status', 'hire_date'
         ]
 
 
@@ -64,12 +64,15 @@ class EmployeeDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Employee
-        fields = '__all__ '
+        fields = '__all__'
         read_only_fields = [
-            'id', 'employee_id ', 'created_at ', 'updated_at ',
-            'full_name ', 'years_of_service '
+            'id',
+            'employee_id',
+            'created_at',
+            'updated_at',
+            'full_name',
+            'years_of_service'
         ]
-
     def validate_email(self , value):
         """ Ensure email uniqueness on update (exclude current instance)."""
         qs = Employee.objects.filter(email=value)

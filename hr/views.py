@@ -8,6 +8,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema , extend_schema_view
 
 from .models import Department , Position , Employee
+from .permissions import IsHR, IsOwnerOrHR
 from .serializers import (
     DepartmentSerializer , PositionSerializer ,
     EmployeeListSerializer , EmployeeDetailSerializer
@@ -46,8 +47,8 @@ class PositionViewSet(viewsets.ModelViewSet):
     serializer_class = PositionSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [DjangoFilterBackend , filters.SearchFilter]
-    filterset_fields = ['department ', 'level', 'is_active ']
-    search_fields = ['title', 'description ']
+    filterset_fields = ['department', 'level', 'is_active']
+    search_fields = ['title', 'description']
 
 
 class EmployeeViewSet(viewsets.ModelViewSet):
@@ -59,18 +60,26 @@ class EmployeeViewSet(viewsets.ModelViewSet):
     GET /api/employees/{id}/direct_reports/ subordinates
     POST /api/employees/{id}/deactivate/ deactivate employee
     """
+
+    def get_permissions(self):
+        if self.action in ['list', 'create', 'destroy']:
+            return [IsHR()]  # Only HR
+        elif self.action in ['retrieve', 'update', 'partial_update']:
+            return [IsAuthenticated(), IsOwnerOrHR()]
+        return [IsAuthenticated()]
+
     permission_classes = [IsAuthenticated]
     filter_backends = [
         DjangoFilterBackend , filters.SearchFilter ,
         filters.OrderingFilter
     ]
-    filterset_fields = ['department ', 'status ', 'employment_type ']
-    search_fields = ['first_name ', 'last_name ', 'email', 'employee_id ']
-    ordering_fields = ['hire_date ', 'last_name ', 'salary ']
+    filterset_fields = ['department','status', 'employment_type']
+    search_fields = ['first_name', 'last_name', 'email', 'employee_id']
+    ordering_fields = ['hire_date', 'last_name', 'salary']
 
     def get_queryset(self):
         return Employee.objects.all().select_related(
-            'user', 'department ', 'position ', 'manager '
+            'user', 'department', 'position', 'manager'
         )
 
     def get_serializer_class(self):

@@ -26,29 +26,41 @@ class ProjectViewSet(viewsets.ModelViewSet):
     search_fields = ["name", "code", "description"]
     ordering_fields = ["start_date", "name", "budget"]
 
-    # /api/projects/{id}/members/
-    @action(detail=True, methods=["get"])
-    def members(self, request, pk=None):
-        project = self.get_object()
-        members = project.members.all()
-        serializer = ProjectMemberSerializer(members, many=True)
-        return Response(serializer.data)
-
-    # /api/projects/{id}/tasks/
-    @action(detail=True, methods=["get"])
-    def tasks(self, request, pk=None):
-        project = self.get_object()
-        tasks = project.tasks.all()
-        serializer = TaskSerializer(tasks, many=True)
-        return Response(serializer.data)
-
-    # /api/projects/{id}/archive/
+    # /api/projects/{id}/start/
     @action(detail=True, methods=["post"])
-    def archive(self, request, pk=None):
+    def start(self, request, pk=None):
         project = self.get_object()
-        project.is_active = False
-        project.save()
-        return Response({"status": "Project archived"})
+
+        if project.status != "PLANNING":
+            return Response({"error": "Only planning projects can be started"}, status=400)
+
+        project.status = "IN_PROGRESS"
+        project.save(update_fields=["status"])
+        return Response({"status": "Project started"})
+
+    # /api/projects/{id}/complete/
+    @action(detail=True, methods=["post"])
+    def complete(self, request, pk=None):
+        project = self.get_object()
+
+        if project.status != "IN_PROGRESS":
+            return Response({"error": "Only in-progress projects can be completed"}, status=400)
+
+        project.status = "COMPLETED"
+        project.save(update_fields=["status"])
+        return Response({"status": "Project completed"})
+
+    # /api/projects/{id}/cancel/
+    @action(detail=True, methods=["post"])
+    def cancel(self, request, pk=None):
+        project = self.get_object()
+
+        if project.status == "COMPLETED":
+            return Response({"error": "Completed project cannot be cancelled"}, status=400)
+
+        project.status = "CANCELLED"
+        project.save(update_fields=["status"])
+        return Response({"status": "Project cancelled"})
 
 
 class ProjectMemberViewSet(viewsets.ModelViewSet):
@@ -62,13 +74,13 @@ class ProjectMemberViewSet(viewsets.ModelViewSet):
     filterset_fields = ["project", "role", "is_active"]
     search_fields = ["employee__first_name", "employee__last_name"]
 
-    # /api/project-members/{id}/deactivate/
+    # /api/project-members/{id}/activate/
     @action(detail=True, methods=["post"])
-    def deactivate(self, request, pk=None):
+    def activate(self, request, pk=None):
         member = self.get_object()
-        member.is_active = False
-        member.save()
-        return Response({"status": "Member deactivated"})
+        member.is_active = True
+        member.save(update_fields=["is_active"])
+        return Response({"status": "Member activated"})
 
 
 class TaskViewSet(viewsets.ModelViewSet):

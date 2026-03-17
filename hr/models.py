@@ -1,6 +1,6 @@
 
 from django.db import models
-from django.contrib.auth.models import User
+from accounts.models import CustomUser as User
 
 class Department(models.Model):
 
@@ -217,7 +217,7 @@ class Employee(models.Model):
         blank=True,
         help_text="Terminate date. Null if currently employed."
     )
-    employement_type=models.CharField(
+    employment_type=models.CharField(
         max_length=20,
         choices=EMPLOYMENT_CHOICES,
         default='FULL_TIME',
